@@ -24,18 +24,6 @@ type PIT4Report struct {
 	Months []PIT4Month
 }
 
-// GetSheet returns sheet to report.
-func (r *PIT4Report) GetSheet() types.Sheet {
-	return types.Sheet{
-		Data:     r,
-		Template: pit4Template,
-		Config: types.SheetConfig{
-			Name:       "PIT-4",
-			LockedRows: 0,
-		},
-	}
-}
-
 // NewPIT4Report generates PIT-4 report.
 func NewPIT4Report(
 	period types.Period,
@@ -49,6 +37,18 @@ func NewPIT4Report(
 		})
 	}
 	return report
+}
+
+// GetSheet returns sheet to report.
+func (r *PIT4Report) GetSheet() types.Sheet {
+	return types.Sheet{
+		Data:     r,
+		Template: pit4Template,
+		Config: types.SheetConfig{
+			Name:       "PIT-4",
+			LockedRows: 0,
+		},
+	}
 }
 
 // PIT4Month stores month data for PIT-4 report.

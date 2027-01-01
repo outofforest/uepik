@@ -290,18 +290,18 @@ func MaxDate(dates ...time.Time) time.Time {
 	return date
 }
 
+// VAT is the data source related to VAT.
+type VAT struct {
+	Date time.Time
+	Data EntryDataSource
+}
+
 // NewVAT returns new VAT data source.
 func NewVAT(date time.Time, data EntryDataSource) *VAT {
 	return &VAT{
 		Date: date,
 		Data: data,
 	}
-}
-
-// VAT is the data source related to VAT.
-type VAT struct {
-	Date time.Time
-	Data EntryDataSource
 }
 
 // GetDate returns date.
@@ -324,6 +324,13 @@ func (v *VAT) GetNotes() string {
 	return v.Data.GetNotes()
 }
 
+// CurrencyDiff is the data source of currency diff.
+type CurrencyDiff struct {
+	Data       EntryDataSource
+	DataRate   Number
+	BankRecord *BankRecord
+}
+
 // NewCurrencyDiff creates new currency diff data source.
 func NewCurrencyDiff(data EntryDataSource, dataRate Number, bankRecord *BankRecord) *CurrencyDiff {
 	return &CurrencyDiff{
@@ -331,13 +338,6 @@ func NewCurrencyDiff(data EntryDataSource, dataRate Number, bankRecord *BankReco
 		DataRate:   dataRate,
 		BankRecord: bankRecord,
 	}
-}
-
-// CurrencyDiff is the data source of currency diff.
-type CurrencyDiff struct {
-	Data       EntryDataSource
-	DataRate   Number
-	BankRecord *BankRecord
 }
 
 // GetDate returns date.

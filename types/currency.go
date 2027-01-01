@@ -52,6 +52,12 @@ type Currency struct {
 	RatePrecision   uint64
 }
 
+// Denom is the amount of currency.
+type Denom struct {
+	Currency CurrencySymbol
+	Amount   Number
+}
+
 // NewDenom returns new denom with zero amount.
 func NewDenom(currency CurrencySymbol) Denom {
 	c := Currencies.Currency(currency)
@@ -59,12 +65,6 @@ func NewDenom(currency CurrencySymbol) Denom {
 		Currency: currency,
 		Amount:   NewNumber(0, 0, c.AmountPrecision),
 	}
-}
-
-// Denom is the amount of currency.
-type Denom struct {
-	Currency CurrencySymbol
-	Amount   Number
 }
 
 // String converts denom to string representation.
@@ -195,18 +195,6 @@ func (d Denom) Rate(denom Denom) Number {
 		currency.RatePrecision)
 }
 
-// NewNumber creates new number.
-func NewNumber(i, d, precision uint64) Number {
-	dec := decimal.New(int64(d), int32(-precision))
-	if dec.GreaterThanOrEqual(decimal.New(1, 0)) {
-		panic("decimal overflow")
-	}
-	return Number{
-		precision: precision,
-		decimal:   decimal.New(int64(i), 0).Add(dec),
-	}
-}
-
 func newNumberFromDecimal(dec decimal.Decimal, precision uint64) Number {
 	rounded := dec.Round(int32(precision))
 	if !dec.Equal(rounded) {
@@ -222,6 +210,18 @@ func newNumberFromDecimal(dec decimal.Decimal, precision uint64) Number {
 type Number struct {
 	precision uint64
 	decimal   decimal.Decimal
+}
+
+// NewNumber creates new number.
+func NewNumber(i, d, precision uint64) Number {
+	dec := decimal.New(int64(d), int32(-precision))
+	if dec.GreaterThanOrEqual(decimal.New(1, 0)) {
+		panic("decimal overflow")
+	}
+	return Number{
+		precision: precision,
+		decimal:   decimal.New(int64(i), 0).Add(dec),
+	}
 }
 
 // IsZero checks if stored value is zero.

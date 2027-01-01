@@ -6,6 +6,13 @@ import (
 	"time"
 )
 
+// ChartOfAccounts represents chart of accounts.
+type ChartOfAccounts struct {
+	period   Period
+	accounts map[AccountIDPart]*Account
+	entryID  EntryID
+}
+
 // NewChartOfAccounts creates new chart of accounts.
 func NewChartOfAccounts(period Period, accounts ...*Account) *ChartOfAccounts {
 	ch := &ChartOfAccounts{
@@ -21,13 +28,6 @@ func NewChartOfAccounts(period Period, accounts ...*Account) *ChartOfAccounts {
 	}
 
 	return ch
-}
-
-// ChartOfAccounts represents chart of accounts.
-type ChartOfAccounts struct {
-	period   Period
-	accounts map[AccountIDPart]*Account
-	entryID  EntryID
 }
 
 // OpenAccount sets initial balance on account.
@@ -303,48 +303,6 @@ func NoneValid() []reflect.Type {
 	return []reflect.Type{}
 }
 
-// NewAccount creates new account.
-func NewAccount(
-	idPart AccountIDPart,
-	accountType AccountType,
-	validSourceTypes []reflect.Type,
-	children ...*Account,
-) *Account {
-	accountTypeDef, exists := accountTypes[accountType]
-	if !exists {
-		panic("account type does not exist")
-	}
-	a := &Account{
-		idPart:         idPart,
-		accountType:    accountTypeDef,
-		children:       map[AccountIDPart]*Account{},
-		entries:        map[EntryID]*Entry{},
-		entriesMonth:   map[monthKey]map[EntryID]*Entry{},
-		openingBalance: zeroAccountBalance,
-		balances:       map[monthKey]AccountBalance{},
-	}
-	if validSourceTypes != nil {
-		a.validSourceTypes = map[reflect.Type]struct{}{}
-		for _, sourceType := range validSourceTypes {
-			a.validSourceTypes[sourceType] = struct{}{}
-		}
-	}
-
-	for _, child := range children {
-		if _, exists := a.children[child.idPart]; exists {
-			panic("child account already registered")
-		}
-		if child.accountType.allowDebit && !accountTypeDef.allowDebit {
-			panic("debit not allowed on child account")
-		}
-		if child.accountType.allowCredit && !accountTypeDef.allowCredit {
-			panic("credit not allowed on child account")
-		}
-		a.children[child.idPart] = child
-	}
-	return a
-}
-
 var zeroAccountBalance = AccountBalance{
 	Debit:  BaseZero,
 	Credit: BaseZero,
@@ -445,6 +403,48 @@ type Account struct {
 	validSourceTypes map[reflect.Type]struct{}
 }
 
+// NewAccount creates new account.
+func NewAccount(
+	idPart AccountIDPart,
+	accountType AccountType,
+	validSourceTypes []reflect.Type,
+	children ...*Account,
+) *Account {
+	accountTypeDef, exists := accountTypes[accountType]
+	if !exists {
+		panic("account type does not exist")
+	}
+	a := &Account{
+		idPart:         idPart,
+		accountType:    accountTypeDef,
+		children:       map[AccountIDPart]*Account{},
+		entries:        map[EntryID]*Entry{},
+		entriesMonth:   map[monthKey]map[EntryID]*Entry{},
+		openingBalance: zeroAccountBalance,
+		balances:       map[monthKey]AccountBalance{},
+	}
+	if validSourceTypes != nil {
+		a.validSourceTypes = map[reflect.Type]struct{}{}
+		for _, sourceType := range validSourceTypes {
+			a.validSourceTypes[sourceType] = struct{}{}
+		}
+	}
+
+	for _, child := range children {
+		if _, exists := a.children[child.idPart]; exists {
+			panic("child account already registered")
+		}
+		if child.accountType.allowDebit && !accountTypeDef.allowDebit {
+			panic("debit not allowed on child account")
+		}
+		if child.accountType.allowCredit && !accountTypeDef.allowCredit {
+			panic("credit not allowed on child account")
+		}
+		a.children[child.idPart] = child
+	}
+	return a
+}
+
 func (a *Account) addEntry(id EntryID, data EntryDataSource, amount AccountBalance) {
 	verifyBalanceAndType(amount, a.accountType)
 	if a.validSourceTypes != nil {
@@ -473,7 +473,7 @@ func (a *Account) addEntry(id EntryID, data EntryDataSource, amount AccountBalan
 	if !exists {
 		sumMonth = zeroAccountBalance
 	}
-	a.balances[mKey] = sumMonth.Add(entry.Amount)
+	a.balances[mKey] = sumMonth.Add(amount)
 }
 
 // EntryID represents entry ID.
@@ -514,18 +514,18 @@ func (e *Entry) GetNotes() string {
 	return e.Data.GetNotes()
 }
 
+// EntryRecord stores information about amount to add to the account.
+type EntryRecord struct {
+	AccountID AccountID
+	Amount    AccountBalance
+}
+
 // NewEntryRecord creates new entry record.
 func NewEntryRecord(accountID AccountID, amount AccountBalance) EntryRecord {
 	return EntryRecord{
 		AccountID: accountID,
 		Amount:    amount,
 	}
-}
-
-// EntryRecord stores information about amount to add to the account.
-type EntryRecord struct {
-	AccountID AccountID
-	Amount    AccountBalance
 }
 
 func verifyBalanceAndType(balance AccountBalance, accountType AccountTypeDefinition) {
