@@ -41,7 +41,7 @@ func NewFlowReport(
 		CostsTaxed:     costsTaxed,
 		ProfitYear:     income.Sub(costsTaxed),
 		ProfitPrevious: coa.OpeningBalance(types.NewAccountID(accounts.NiewydatkowanyDochod)),
-		CostsNotTaxed:  coa.Debit(types.NewAccountID(accounts.NiewydatkowanyDochod)),
+		CostsNotTaxed:  coa.Debit(types.NewAccountID(accounts.NiewydatkowanyDochod)).Sub(costsTaxed),
 		Profit:         coa.Balance(types.NewAccountID(accounts.NiewydatkowanyDochod)),
 	}
 }
