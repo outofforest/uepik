@@ -35,45 +35,6 @@ type DelegationDocument struct {
 	Summary    DelegationSummary
 }
 
-// GetSheet returns sheet to report.
-func (d *DelegationDocument) GetSheet() types.Sheet {
-	return types.Sheet{
-		Date:     d.Document.Date,
-		Template: delegationTemplate,
-		Data:     d,
-		Config: types.SheetConfig{
-			Name:       d.Document.SheetName,
-			LockedRows: 12,
-		},
-	}
-}
-
-// DelegationCost represents delegation cost.
-type DelegationCost struct {
-	Document       types.DocumentID
-	OriginalAmount types.Denom
-	Amount         types.Denom
-	Notes          string
-}
-
-// NewDelegationSummary returns new summary of delegation.
-func NewDelegationSummary(currency types.CurrencySymbol) DelegationSummary {
-	return DelegationSummary{
-		Amount: types.NewDenom(currency),
-	}
-}
-
-// DelegationSummary is the summary of delegation document.
-type DelegationSummary struct {
-	Amount types.Denom
-}
-
-// AddRecord adds record to the summary.
-func (ds DelegationSummary) AddRecord(r DelegationCost) DelegationSummary {
-	ds.Amount = ds.Amount.Add(r.Amount)
-	return ds
-}
-
 // NewDelegationDocument generates delegation document.
 func NewDelegationDocument(
 	document types.Document,
@@ -118,6 +79,45 @@ func NewDelegationDocument(
 	}
 
 	return doc
+}
+
+// GetSheet returns sheet to report.
+func (d *DelegationDocument) GetSheet() types.Sheet {
+	return types.Sheet{
+		Date:     d.Document.Date,
+		Template: delegationTemplate,
+		Data:     d,
+		Config: types.SheetConfig{
+			Name:       d.Document.SheetName,
+			LockedRows: 12,
+		},
+	}
+}
+
+// DelegationCost represents delegation cost.
+type DelegationCost struct {
+	Document       types.DocumentID
+	OriginalAmount types.Denom
+	Amount         types.Denom
+	Notes          string
+}
+
+// DelegationSummary is the summary of delegation document.
+type DelegationSummary struct {
+	Amount types.Denom
+}
+
+// NewDelegationSummary returns new summary of delegation.
+func NewDelegationSummary(currency types.CurrencySymbol) DelegationSummary {
+	return DelegationSummary{
+		Amount: types.NewDenom(currency),
+	}
+}
+
+// AddRecord adds record to the summary.
+func (ds DelegationSummary) AddRecord(r DelegationCost) DelegationSummary {
+	ds.Amount = ds.Amount.Add(r.Amount)
+	return ds
 }
 
 func durationString(start, end time.Time) string {

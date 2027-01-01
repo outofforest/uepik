@@ -28,18 +28,6 @@ type CIT8Report struct {
 	ReceivedDonations         types.Denom
 }
 
-// GetSheet returns sheet to report.
-func (r *CIT8Report) GetSheet() types.Sheet {
-	return types.Sheet{
-		Data:     r,
-		Template: cit8Template,
-		Config: types.SheetConfig{
-			Name:       "CIT-8",
-			LockedRows: 0,
-		},
-	}
-}
-
 // NewCIT8Report generates CIT-8 report.
 func NewCIT8Report(coa *types.ChartOfAccounts) *CIT8Report {
 	incomesFinancial := coa.Balance(types.NewAccountID(accounts.PiK, accounts.Przychody, accounts.Finansowe))
@@ -66,5 +54,17 @@ func NewCIT8Report(coa *types.ChartOfAccounts) *CIT8Report {
 		UnspentProfit:             coa.Balance(types.NewAccountID(accounts.NiewydatkowanyDochod)),
 		ReceivedDonations: coa.Balance(types.NewAccountID(accounts.PiK, accounts.Przychody,
 			accounts.Operacyjne, accounts.Nieodplatna)),
+	}
+}
+
+// GetSheet returns sheet to report.
+func (r *CIT8Report) GetSheet() types.Sheet {
+	return types.Sheet{
+		Data:     r,
+		Template: cit8Template,
+		Config: types.SheetConfig{
+			Name:       "CIT-8",
+			LockedRows: 0,
+		},
 	}
 }

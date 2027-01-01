@@ -24,50 +24,6 @@ type BankReport struct {
 	CurrentSummary  BankSummary
 }
 
-// GetSheet returns sheet to report.
-func (r *BankReport) GetSheet() types.Sheet {
-	return types.Sheet{
-		Template: bankTemplate,
-		Data:     r,
-		Config: types.SheetConfig{
-			Name:       "BANK." + string(r.Currency.Symbol),
-			LockedRows: 6,
-		},
-	}
-}
-
-// BankMonth is the month in the bank report.
-type BankMonth struct {
-	Year    uint64
-	Month   string
-	Records []types.BankRecord
-}
-
-// NewBankSummary creates new bank summary.
-func NewBankSummary(currencyInit types.InitCurrency) BankSummary {
-	return BankSummary{
-		OriginalSum: currencyInit.OriginalSum,
-		BaseSum:     currencyInit.BaseSum,
-		RateAverage: currencyInit.BaseSum.Rate(currencyInit.OriginalSum),
-	}
-}
-
-// NewBankSummaryFromRecord creates summary from record.
-func NewBankSummaryFromRecord(r types.BankRecord) BankSummary {
-	return BankSummary{
-		OriginalSum: r.OriginalSum,
-		BaseSum:     r.BaseSum,
-		RateAverage: r.RateAverage,
-	}
-}
-
-// BankSummary is the page summary of the bank record.
-type BankSummary struct {
-	OriginalSum types.Denom
-	BaseSum     types.Denom
-	RateAverage types.Number
-}
-
 // NewBankReport generates bank report.
 func NewBankReport(
 	period types.Period,
@@ -100,4 +56,48 @@ func NewBankReport(
 	}
 
 	return report
+}
+
+// GetSheet returns sheet to report.
+func (r *BankReport) GetSheet() types.Sheet {
+	return types.Sheet{
+		Template: bankTemplate,
+		Data:     r,
+		Config: types.SheetConfig{
+			Name:       "BANK." + string(r.Currency.Symbol),
+			LockedRows: 6,
+		},
+	}
+}
+
+// BankMonth is the month in the bank report.
+type BankMonth struct {
+	Year    uint64
+	Month   string
+	Records []types.BankRecord
+}
+
+// BankSummary is the page summary of the bank record.
+type BankSummary struct {
+	OriginalSum types.Denom
+	BaseSum     types.Denom
+	RateAverage types.Number
+}
+
+// NewBankSummary creates new bank summary.
+func NewBankSummary(currencyInit types.InitCurrency) BankSummary {
+	return BankSummary{
+		OriginalSum: currencyInit.OriginalSum,
+		BaseSum:     currencyInit.BaseSum,
+		RateAverage: currencyInit.BaseSum.Rate(currencyInit.OriginalSum),
+	}
+}
+
+// NewBankSummaryFromRecord creates summary from record.
+func NewBankSummaryFromRecord(r types.BankRecord) BankSummary {
+	return BankSummary{
+		OriginalSum: r.OriginalSum,
+		BaseSum:     r.BaseSum,
+		RateAverage: r.RateAverage,
+	}
 }

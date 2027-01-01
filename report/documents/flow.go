@@ -27,18 +27,6 @@ type FlowReport struct {
 	Profit         types.Denom
 }
 
-// GetSheet returns sheet to report.
-func (r *FlowReport) GetSheet() types.Sheet {
-	return types.Sheet{
-		Template: flowTemplate,
-		Data:     r,
-		Config: types.SheetConfig{
-			Name:       "PF",
-			LockedRows: 6,
-		},
-	}
-}
-
 // NewFlowReport generates flow report.
 func NewFlowReport(
 	coa *types.ChartOfAccounts,
@@ -55,5 +43,17 @@ func NewFlowReport(
 		ProfitPrevious: coa.OpeningBalance(types.NewAccountID(accounts.NiewydatkowanyDochod)),
 		CostsNotTaxed:  coa.Debit(types.NewAccountID(accounts.NiewydatkowanyDochod)),
 		Profit:         coa.Balance(types.NewAccountID(accounts.NiewydatkowanyDochod)),
+	}
+}
+
+// GetSheet returns sheet to report.
+func (r *FlowReport) GetSheet() types.Sheet {
+	return types.Sheet{
+		Template: flowTemplate,
+		Data:     r,
+		Config: types.SheetConfig{
+			Name:       "PF",
+			LockedRows: 6,
+		},
 	}
 }

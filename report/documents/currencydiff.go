@@ -28,6 +28,50 @@ type CurrencyDiffDocument struct {
 	Summary  CurrencyDiffSummary
 }
 
+// NewCurrencyDiffDocument generates currency diff document.
+func NewCurrencyDiffDocument(
+	coa *types.ChartOfAccounts,
+	document types.Document,
+	company types.Contractor,
+) *CurrencyDiffDocument {
+	entries := coa.EntriesMonth(types.NewAccountID(accounts.RozniceKursowe), document.Date)
+	if len(entries) == 0 {
+		return nil
+	}
+
+	doc := &CurrencyDiffDocument{
+		Document: document,
+		Company:  company,
+		Records:  make([]CurrencyDiffRecord, 0, len(entries)),
+		Summary:  NewCurrencyDiffSummary(),
+	}
+
+	for i, e := range entries {
+		data, ok := e.Data.(*types.CurrencyDiff)
+		if !ok {
+			panic("currency diff data source required")
+		}
+
+		r := CurrencyDiffRecord{
+			Date:            data.GetDate(),
+			Index:           uint64(i + 1),
+			DayOfMonth:      uint8(data.GetDate().Day()),
+			Document:        data.GetDocument(),
+			PaymentDocument: data.BankRecord.Document,
+			Contractor:      data.GetContractor(),
+			Amount:          data.BankRecord.OriginalAmount.Abs(),
+			DocumentRate:    data.DataRate,
+			PaymentRate:     data.BankRecord.Rate,
+			Income:          e.Amount.Credit,
+			Cost:            e.Amount.Debit,
+		}
+		doc.Records = append(doc.Records, r)
+		doc.Summary = doc.Summary.AddRecord(r)
+	}
+
+	return doc
+}
+
 // GetDate returns date of currency diff.
 func (d *CurrencyDiffDocument) GetDate() time.Time {
 	return d.Document.Date
@@ -76,6 +120,12 @@ type CurrencyDiffRecord struct {
 	Cost            types.Denom
 }
 
+// CurrencyDiffSummary is the summary of currency diff document.
+type CurrencyDiffSummary struct {
+	Income types.Denom
+	Cost   types.Denom
+}
+
 // NewCurrencyDiffSummary returns new summary of currency diff.
 func NewCurrencyDiffSummary() CurrencyDiffSummary {
 	return CurrencyDiffSummary{
@@ -84,59 +134,9 @@ func NewCurrencyDiffSummary() CurrencyDiffSummary {
 	}
 }
 
-// CurrencyDiffSummary is the summary of currency diff document.
-type CurrencyDiffSummary struct {
-	Income types.Denom
-	Cost   types.Denom
-}
-
 // AddRecord adds record to the summary.
 func (cds CurrencyDiffSummary) AddRecord(r CurrencyDiffRecord) CurrencyDiffSummary {
 	cds.Income = cds.Income.Add(r.Income)
 	cds.Cost = cds.Cost.Add(r.Cost)
 	return cds
-}
-
-// NewCurrencyDiffDocument generates currency diff document.
-func NewCurrencyDiffDocument(
-	coa *types.ChartOfAccounts,
-	document types.Document,
-	company types.Contractor,
-) *CurrencyDiffDocument {
-	entries := coa.EntriesMonth(types.NewAccountID(accounts.RozniceKursowe), document.Date)
-	if len(entries) == 0 {
-		return nil
-	}
-
-	doc := &CurrencyDiffDocument{
-		Document: document,
-		Company:  company,
-		Records:  make([]CurrencyDiffRecord, 0, len(entries)),
-		Summary:  NewCurrencyDiffSummary(),
-	}
-
-	for i, e := range entries {
-		data, ok := e.Data.(*types.CurrencyDiff)
-		if !ok {
-			panic("currency diff data source required")
-		}
-
-		r := CurrencyDiffRecord{
-			Date:            data.GetDate(),
-			Index:           uint64(i + 1),
-			DayOfMonth:      uint8(data.GetDate().Day()),
-			Document:        data.GetDocument(),
-			PaymentDocument: data.BankRecord.Document,
-			Contractor:      data.GetContractor(),
-			Amount:          data.BankRecord.OriginalAmount.Abs(),
-			DocumentRate:    data.DataRate,
-			PaymentRate:     data.BankRecord.Rate,
-			Income:          e.Amount.Credit,
-			Cost:            e.Amount.Debit,
-		}
-		doc.Records = append(doc.Records, r)
-		doc.Summary = doc.Summary.AddRecord(r)
-	}
-
-	return doc
 }

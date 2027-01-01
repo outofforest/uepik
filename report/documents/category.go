@@ -25,57 +25,6 @@ type CategoryReport struct {
 	Summary     CategorySummary
 }
 
-// GetSheet returns sheet to report.
-func (r *CategoryReport) GetSheet() types.Sheet {
-	return types.Sheet{
-		Template: categoryTemplate,
-		Data:     r,
-		Config: types.SheetConfig{
-			Name:       r.SheetName,
-			LockedRows: 6,
-		},
-	}
-}
-
-// CategoryMonth is the month in the category report.
-type CategoryMonth struct {
-	Year    uint64
-	Month   string
-	Records []CategoryRecord
-}
-
-// NewCategorySummary creates new category summary.
-func NewCategorySummary() CategorySummary {
-	return CategorySummary{
-		Income: types.BaseZero,
-		Cost:   types.BaseZero,
-	}
-}
-
-// CategorySummary is the page summary of the category record.
-type CategorySummary struct {
-	Income types.Denom
-	Cost   types.Denom
-}
-
-// AddRecord adds record to the summary.
-func (cs CategorySummary) AddRecord(r CategoryRecord) CategorySummary {
-	cs.Income = cs.Income.Add(r.Income)
-	cs.Cost = cs.Cost.Add(r.Cost)
-	return cs
-}
-
-// CategoryRecord defines the properties of category record.
-type CategoryRecord struct {
-	Date       time.Time
-	Index      uint64
-	DayOfMonth uint8
-	Document   types.Document
-	Contractor types.Contractor
-	Income     types.Denom
-	Cost       types.Denom
-}
-
 // NewCategoryReport generates bank report.
 func NewCategoryReport(
 	period types.Period,
@@ -120,4 +69,55 @@ func NewCategoryReport(
 	}
 
 	return report
+}
+
+// GetSheet returns sheet to report.
+func (r *CategoryReport) GetSheet() types.Sheet {
+	return types.Sheet{
+		Template: categoryTemplate,
+		Data:     r,
+		Config: types.SheetConfig{
+			Name:       r.SheetName,
+			LockedRows: 6,
+		},
+	}
+}
+
+// CategoryMonth is the month in the category report.
+type CategoryMonth struct {
+	Year    uint64
+	Month   string
+	Records []CategoryRecord
+}
+
+// CategorySummary is the page summary of the category record.
+type CategorySummary struct {
+	Income types.Denom
+	Cost   types.Denom
+}
+
+// NewCategorySummary creates new category summary.
+func NewCategorySummary() CategorySummary {
+	return CategorySummary{
+		Income: types.BaseZero,
+		Cost:   types.BaseZero,
+	}
+}
+
+// AddRecord adds record to the summary.
+func (cs CategorySummary) AddRecord(r CategoryRecord) CategorySummary {
+	cs.Income = cs.Income.Add(r.Income)
+	cs.Cost = cs.Cost.Add(r.Cost)
+	return cs
+}
+
+// CategoryRecord defines the properties of category record.
+type CategoryRecord struct {
+	Date       time.Time
+	Index      uint64
+	DayOfMonth uint8
+	Document   types.Document
+	Contractor types.Contractor
+	Income     types.Denom
+	Cost       types.Denom
 }

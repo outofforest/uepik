@@ -25,73 +25,6 @@ type BookReport struct {
 	Months      []BookMonth
 }
 
-// GetSheet returns sheet to report.
-func (r *BookReport) GetSheet() types.Sheet {
-	return types.Sheet{
-		Template: bookTemplate,
-		Data:     r,
-		Config: types.SheetConfig{
-			Name:       "PiK",
-			LockedRows: 6,
-		},
-	}
-}
-
-// BookMonth is the book month.
-type BookMonth struct {
-	Year               uint64
-	Month              string
-	Records            []BookRecord
-	MonthSummary       BookSummary
-	AccumulatedSummary BookSummary
-}
-
-// BookRecord defines the book record.
-type BookRecord struct {
-	Date         time.Time
-	Index        uint64
-	DayOfMonth   uint8
-	Document     types.Document
-	Contractor   types.Contractor
-	Notes        string
-	Income       types.Denom
-	CostTaxed    types.Denom
-	CostNotTaxed types.Denom
-}
-
-// NewBookSummary creates new book summary.
-func NewBookSummary() BookSummary {
-	return BookSummary{
-		Income:       types.BaseZero,
-		CostTaxed:    types.BaseZero,
-		CostNotTaxed: types.BaseZero,
-	}
-}
-
-// BookSummary is the page summary of the book report.
-type BookSummary struct {
-	Show         bool
-	Income       types.Denom
-	CostTaxed    types.Denom
-	CostNotTaxed types.Denom
-}
-
-// AddRecord adds record to the summary.
-func (bs BookSummary) AddRecord(r BookRecord) BookSummary {
-	bs.Income = bs.Income.Add(r.Income)
-	bs.CostTaxed = bs.CostTaxed.Add(r.CostTaxed)
-	bs.CostNotTaxed = bs.CostNotTaxed.Add(r.CostNotTaxed)
-	return bs
-}
-
-// AddSummary adds another summary to this one.
-func (bs BookSummary) AddSummary(bs2 BookSummary) BookSummary {
-	bs.Income = bs.Income.Add(bs2.Income)
-	bs.CostTaxed = bs.CostTaxed.Add(bs2.CostTaxed)
-	bs.CostNotTaxed = bs.CostNotTaxed.Add(bs2.CostNotTaxed)
-	return bs
-}
-
 // NewBookReport generates book report.
 func NewBookReport(
 	period types.Period,
@@ -137,4 +70,71 @@ func NewBookReport(
 	}
 
 	return report
+}
+
+// GetSheet returns sheet to report.
+func (r *BookReport) GetSheet() types.Sheet {
+	return types.Sheet{
+		Template: bookTemplate,
+		Data:     r,
+		Config: types.SheetConfig{
+			Name:       "PiK",
+			LockedRows: 6,
+		},
+	}
+}
+
+// BookMonth is the book month.
+type BookMonth struct {
+	Year               uint64
+	Month              string
+	Records            []BookRecord
+	MonthSummary       BookSummary
+	AccumulatedSummary BookSummary
+}
+
+// BookRecord defines the book record.
+type BookRecord struct {
+	Date         time.Time
+	Index        uint64
+	DayOfMonth   uint8
+	Document     types.Document
+	Contractor   types.Contractor
+	Notes        string
+	Income       types.Denom
+	CostTaxed    types.Denom
+	CostNotTaxed types.Denom
+}
+
+// BookSummary is the page summary of the book report.
+type BookSummary struct {
+	Show         bool
+	Income       types.Denom
+	CostTaxed    types.Denom
+	CostNotTaxed types.Denom
+}
+
+// NewBookSummary creates new book summary.
+func NewBookSummary() BookSummary {
+	return BookSummary{
+		Income:       types.BaseZero,
+		CostTaxed:    types.BaseZero,
+		CostNotTaxed: types.BaseZero,
+	}
+}
+
+// AddRecord adds record to the summary.
+func (bs BookSummary) AddRecord(r BookRecord) BookSummary {
+	bs.Income = bs.Income.Add(r.Income)
+	bs.CostTaxed = bs.CostTaxed.Add(r.CostTaxed)
+	bs.CostNotTaxed = bs.CostNotTaxed.Add(r.CostNotTaxed)
+	return bs
+}
+
+// AddSummary adds another summary to this one.
+func (bs BookSummary) AddSummary(bs2 BookSummary) BookSummary {
+	bs.Income = bs.Income.Add(bs2.Income)
+	bs.CostTaxed = bs.CostTaxed.Add(bs2.CostTaxed)
+	bs.CostNotTaxed = bs.CostNotTaxed.Add(bs2.CostNotTaxed)
+	return bs
 }

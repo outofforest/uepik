@@ -20,33 +20,6 @@ var (
 // OverDueReport is used to report overdued payments.
 type OverDueReport []OverDueRecord
 
-// GetSheet returns sheet to report.
-func (r *OverDueReport) GetSheet() types.Sheet {
-	return types.Sheet{
-		Template: overDuesTemplate,
-		Data:     r,
-		Config: types.SheetConfig{
-			Name:       "Zaległości",
-			LockedRows: 1,
-		},
-	}
-}
-
-// OverDueRecord represents VAT over due.
-type OverDueRecord struct {
-	DueDate    time.Time
-	Document   types.Document
-	Contractor types.Contractor
-	Amount     types.Denom
-}
-
-type overDueSource interface {
-	GetDocument() types.Document
-	GetContractor() types.Contractor
-	GetDues() []types.Due
-	GetPayments() []types.Payment
-}
-
 // NewOverDueReport generates over due report.
 func NewOverDueReport(
 	period types.Period,
@@ -103,4 +76,31 @@ func NewOverDueReport(
 	}
 
 	return &report
+}
+
+// GetSheet returns sheet to report.
+func (r *OverDueReport) GetSheet() types.Sheet {
+	return types.Sheet{
+		Template: overDuesTemplate,
+		Data:     r,
+		Config: types.SheetConfig{
+			Name:       "Zaległości",
+			LockedRows: 1,
+		},
+	}
+}
+
+// OverDueRecord represents VAT over due.
+type OverDueRecord struct {
+	DueDate    time.Time
+	Document   types.Document
+	Contractor types.Contractor
+	Amount     types.Denom
+}
+
+type overDueSource interface {
+	GetDocument() types.Document
+	GetContractor() types.Contractor
+	GetDues() []types.Due
+	GetPayments() []types.Payment
 }
